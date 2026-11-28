@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Thống kê · GPS Team{% endblock %}
+
+{% block content %}
+<div class="wrap page">
+  <div class="page-head">
+    <h1>Thống kê</h1>
+    <p>Tổng hợp các lần tạo PDF kể từ khi mở chương trình.</p>
+  </div>
+
+  <section class="stats3" style="padding-left:0;padding-right:0">
+    <div class="stat3"><span class="stat3__num">{{ stats.runs }}</span><h3>Lần tạo</h3><p>Mỗi lần tạo có thư mục kết quả và file log riêng.</p></div>
+    <div class="stat3"><span class="stat3__num stat3__num--ok">{{ stats.success }}</span><h3>PDF thành công</h3><p>Trên tổng số {{ stats.rows }} dòng dữ liệu đã đọc.</p></div>
+    <div class="stat3"><span class="stat3__num stat3__num--err">{{ stats.failed }}</span><h3>Dòng bị lỗi</h3><p>Đã ghi lý do vào log để sửa lại dữ liệu.</p></div>
+  </section>
+
+  <div class="sec-title"><h2>Theo loại tài liệu</h2></div>
+  {% if stats.by_type %}
+  <div class="bars">
+    {% for cfg in doc_types if cfg.key in stats.by_type %}
+    {% set t = stats.by_type[cfg.key] %}
+    {% set tot = t.success + t.failed %}
+    <div class="bar t-{{ cfg.key }}">
+      <b>{{ cfg.label }}</b>
+      <div class="bar__track">
+        <span class="bar__ok" style="width: {{ (t.success * 100 / tot) if tot else 0 }}%"></span>
+        <span class="bar__err" style="width: {{ (t.failed * 100 / tot) if tot else 0 }}%"></span>
+      </div>
+      <small>{{ t.success }} PDF · {{ t.failed }} lỗi · {{ t.runs }} lần</small>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="legend"><span><i></i>Thành công</span><span><i class="e"></i>Lỗi dữ liệu</span></div>
+  {% else %}
+  <div class="empty"><b>Chưa có số liệu</b><p class="muted">Thống kê sẽ hiện ra sau lần tạo đầu tiên.</p>
+    <a href="{{ url_for('index') }}#tao" class="btn btn--navy">Tạo tài liệu {{ icon('arrow') }}</a></div>
+  {% endif %}
+</div>
+{% endblock %}

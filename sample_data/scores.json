@@ -1,0 +1,42 @@
+[
+  {
+    "ma_hs": "HS001",
+    "ho_ten": "Nguyễn Văn An",
+    "lop": "10A1",
+    "toan": 8.5,
+    "van": 7.0,
+    "anh": 9.0
+  },
+  {
+    "ma_hs": "HS002",
+    "ho_ten": "Trần Thị Bình",
+    "lop": "10A1",
+    "toan": 6.0,
+    "van": 6.5,
+    "anh": 5.5
+  },
+  {
+    "ma_hs": "HS003",
+    "ho_ten": "Lê Văn Cường",
+    "lop": "10A2",
+    "toan": 4.0,
+    "van": 5.0,
+    "anh": 4.5
+  },
+  {
+    "ma_hs": "HS004",
+    "ho_ten": "Phạm Thị Dung",
+    "lop": "10A2",
+    "toan": "",
+    "van": 8.0,
+    "anh": 7.5
+  },
+  {
+    "ma_hs": "HS005",
+    "ho_ten": "Hoàng Văn Em",
+    "lop": "10A1",
+    "toan": 9.5,
+    "van": 9.0,
+    "anh": 8.5
+  }
+]

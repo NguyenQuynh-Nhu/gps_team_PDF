@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Hướng dẫn · GPS Team{% endblock %}
+
+{% block content %}
+<div class="wrap page">
+  <div class="page-head">
+    <h1>Hướng dẫn sử dụng</h1>
+    <p>Chỉ cần một file dữ liệu có đúng tên cột. Chương trình lo phần còn lại: kiểm tra, tính toán, tạo PDF, đặt tên file, tạo thư mục và ghi log.</p>
+  </div>
+
+  <ol class="steps4">
+    <li><span class="step4__n">01</span><h3>Chọn loại</h3><p>Chọn một trong 7 loại tài liệu ở trang Tạo mới.</p></li>
+    <li><span class="step4__n">02</span><h3>Chuẩn bị file</h3><p>Tải file mẫu CSV hoặc Excel bên dưới, điền dữ liệu, giữ nguyên dòng tiêu đề.</p></li>
+    <li><span class="step4__n">03</span><h3>Xem trước</h3><p>Tải file lên, xem bảng dữ liệu, dòng lỗi được tô màu trước khi tạo.</p></li>
+    <li><span class="step4__n">04</span><h3>Tải kết quả</h3><p>Xem từng PDF ngay trên web, tải tất cả dạng .zip hoặc tải file log.</p></li>
+  </ol>
+
+  <div class="sec-title"><h2>File mẫu và các cột cần có</h2></div>
+  <div class="table-wrap">
+    <table class="gtable">
+      <thead><tr><th>Loại tài liệu</th><th>Cột bắt buộc</th><th>Tên file PDF</th><th>File mẫu</th></tr></thead>
+      <tbody>
+        {% for cfg in doc_types %}
+        <tr>
+          <td>{{ cfg.label }}</td>
+          <td>{% for c in cfg.required_cols %}<code>{{ c }}</code>{% if not loop.last %} {% endif %}{% endfor %}</td>
+          <td><code>{{ cfg.folder }}/{{ cfg.sample_rows[0][cfg.id_col] }}.pdf</code></td>
+          <td style="white-space:nowrap">
+            <a class="btn btn--soft btn--sm" href="{{ url_for('download_sample', doc_type=cfg.key) }}">{{ icon('download') }}CSV</a>
+            <a class="btn btn--soft btn--sm" href="{{ url_for('download_sample', doc_type=cfg.key, fmt='xlsx') }}">{{ icon('download') }}Excel</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="guide-grid">
+    <div>
+      <h2>Kết quả được lưu ở đâu?</h2>
+<pre class="tree">output/
+ └── 20261127_143000_ab12cd/     ← mỗi lần tạo một thư mục
+      ├── salary/
+      │    ├── NV001.pdf
+      │    ├── NV002.pdf
+      │    └── NV003.pdf
+      └── salary.zip
+logs/
+ └── log_20261127_143000_ab12cd.log</pre>
+    </div>
+    <div>
+      <h2>Khi dữ liệu có lỗi</h2>
+      <ul>
+        <li>File thiếu hẳn một cột bắt buộc: chương trình dừng và báo thiếu cột nào (thường do chọn nhầm loại tài liệu).</li>
+        <li>Một dòng thiếu giá trị hoặc sai kiểu số: chỉ dòng đó bị bỏ qua, các dòng khác vẫn tạo PDF bình thường.</li>
+        <li>Mọi lỗi đều được bắt bằng <code>try…except</code> và ghi vào file log kèm thời gian.</li>
+        <li>Mỗi file mẫu có sẵn một dòng lỗi cố ý để bạn thấy cách chương trình xử lý.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

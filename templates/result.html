@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, doc_icon %}
+{% block title %}Đã tạo {{ summary.success }} {{ cfg.label|lower }}{% endblock %}
+
+{% block content %}
+<div class="wrap page">
+<a href="{{ url_for('index', type=cfg.key) }}#tao" class="back">← Tạo thêm tài liệu</a>
+
+<section class="done t-{{ cfg.key }}{{ ' done--fail' if not summary.success }}">
+  <div class="done__ic">{% if summary.success %}{{ icon('check') }}{% else %}{{ icon('alert') }}{% endif %}</div>
+  <div class="done__txt">
+    {% if summary.success %}
+    <h1>Xong! Đã tạo {{ summary.success }} {{ cfg.label|lower }}.</h1>
+    {% else %}
+    <h1>Chưa tạo được file nào.</h1>
+    {% endif %}
+    <p>Từ file <b>{{ info.source_file }}</b> · {{ summary.total }} dòng dữ liệu · mất {{ "%.1f"|format(info.elapsed) }} giây</p>
+    <p class="path">{{ icon('folder') }}Lưu tại <code>output/{{ run_id }}/{{ cfg.folder }}/</code></p>
+  </div>
+  <div class="done__act">
+    {% if summary.success %}
+    <a href="{{ url_for('download_zip', run_id=run_id) }}" class="btn btn--green btn--lg">{{ icon('download') }}Tải tất cả ({{ summary.success }} file .zip)</a>
+    {% endif %}
+    <div class="meter" title="{{ rate }}% thành công"><i style="width: {{ rate }}%"></i></div>
+    <span class="small muted">{{ summary.success }} thành công · {{ summary.failed }} bị bỏ qua</span>
+  </div>
+</section>
+
+{% set failed = summary.results|selectattr('status', 'equalto', 'failed')|list %}
+{% if failed %}
+<section class="fix">
+  <div class="fix__head">{{ icon('alert') }}<div><b>{{ failed|length }} dòng chưa tạo được PDF</b><p>Sửa các ô bên dưới trong file dữ liệu rồi tải lên lại. Những dòng khác vẫn được tạo bình thường.</p></div></div>
+  <ul>
+    {% for r in failed %}
+    <li><span class="fix__line">Dòng {{ r.index }}</span><b>{{ r.id }}</b><span>{{ r.message }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if summary.success %}
+<div class="sec-title"><h2>Các file đã tạo</h2><span class="muted small">Bấm vào file để xem ngay trên trình duyệt</span></div>
+<div class="files">
+  {% for r in summary.results if r.status == 'success' %}
+  <div class="fcard t-{{ cfg.key }}">
+    <a class="fcard__thumb" href="{{ url_for('view_pdf', run_id=run_id, filename=r.filename) }}" target="_blank" title="Xem {{ r.filename }}">
+      <span class="mini"><i></i><span></span><span></span><span class="s"></span><span></span><em></em></span>
+    </a>
+    <div class="fcard__info">
+      <b>{{ r.filename }}</b>
+      <small>Dòng {{ r.index }} trong file</small>
+    </div>
+    <div class="fcard__act">
+      <a href="{{ url_for('view_pdf', run_id=run_id, filename=r.filename) }}" target="_blank" class="btn btn--soft btn--sm">{{ icon('eye') }}Xem</a>
+      <a href="{{ url_for('download_pdf', run_id=run_id, filename=r.filename) }}" class="btn btn--line btn--sm" title="Tải về">{{ icon('download') }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<details class="logbox">
+  <summary>{{ icon('log') }}<b>Nhật ký xử lý</b><span class="muted small">— ghi lại từng file thành công / thất bại ({{ log_lines|length }} dòng)</span></summary>
+  <div class="logbox__body">
+    {% for l in log_lines %}
+    <div class="lg lg--{{ l.level|lower }}"><span>{{ l.time }}</span><span>{{ l.level }}</span><span>{{ l.msg }}</span></div>
+    {% endfor %}
+  </div>
+  <a href="{{ url_for('download_log', run_id=run_id) }}" class="btn btn--line btn--sm">{{ icon('download') }}Tải file log</a>
+</details>
+</div>
+{% endblock %}

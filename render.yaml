@@ -1,0 +1,14 @@
+# Cấu hình để Render tự nhận diện khi tạo dịch vụ (Blueprint).
+# Lưu ý: chỉ dùng 1 worker vì lịch sử các lần tạo PDF được giữ trong bộ nhớ (RUN_REGISTRY).
+services:
+  - type: web
+    name: gps-team-pdf
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true

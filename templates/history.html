@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, doc_icon %}
+{% block title %}Lịch sử · GPS Team{% endblock %}
+
+{% block content %}
+<div class="wrap page">
+  <div class="page-head">
+    <h1>Lịch sử tạo tài liệu</h1>
+    <p>Các lần tạo từ lúc mở chương trình. File PDF và log vẫn được giữ trong thư mục <code>output/</code> và <code>logs/</code>.</p>
+  </div>
+
+  {% if runs %}
+  <div class="hist">
+    {% for r in runs %}
+    <div class="hrow t-{{ r.doc_type }}">
+      <span class="hrow__ic">{{ doc_icon(r.doc_type) }}</span>
+      <div class="hrow__main">
+        <b>{{ r.success }} {{ r.cfg_label|lower }}</b>
+        <small>{{ r.source_file }} · {{ r.created_at }}</small>
+      </div>
+      <div class="hrow__stat">
+        <span class="tag tag--ok">{{ r.success }} thành công</span>
+        {% if r.failed %}<span class="tag tag--warn">{{ r.failed }} lỗi</span>{% endif %}
+      </div>
+      <div class="hrow__act">
+        <a href="{{ url_for('result', run_id=r.run_id) }}" class="btn btn--soft btn--sm">Chi tiết</a>
+        {% if r.success %}<a href="{{ url_for('download_zip', run_id=r.run_id) }}" class="btn btn--line btn--sm">{{ icon('download') }}.zip</a>{% endif %}
+        <a href="{{ url_for('download_log', run_id=r.run_id) }}" class="btn btn--line btn--sm">{{ icon('log') }}log</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <b>Chưa có lần tạo nào</b>
+    <p class="muted">Tạo thử tài liệu đầu tiên, chỉ mất vài giây.</p>
+    <a href="{{ url_for('index') }}#tao" class="btn btn--navy">Tạo tài liệu {{ icon('arrow') }}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

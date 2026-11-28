@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, doc_icon %}
+{% block title %}GPS Team · Tự động tạo báo cáo PDF{% endblock %}
+
+{% block content %}
+<!-- ============ HERO ============ -->
+<section class="wrap hero">
+  <div class="hero__text">
+    <h1>Tự động tạo<br>báo cáo bằng PDF</h1>
+    <p>Tải lên một file CSV, Excel hoặc JSON. Mỗi dòng dữ liệu sẽ được kiểm tra, tính toán và chuyển thành một file PDF riêng, lưu gọn trong một thư mục kết quả, kèm nhật ký ghi rõ file nào thành công, file nào bị bỏ qua và vì sao.</p>
+    <a href="#tao" class="btn btn--navy">Bắt đầu tạo {{ icon('arrow') }}</a>
+  </div>
+  <div class="hero__art" aria-hidden="true">
+    <div class="tile tile--xlsx"><b>XLSX</b></div>
+    <div class="tile tile--csv"><b>CSV</b></div>
+    <div class="tile tile--json"><b>{ }</b></div>
+    <div class="arrow-flow"><span></span><span></span><span></span></div>
+    <div class="tile tile--pdf"><b>PDF</b><i></i><i></i><i class="s"></i></div>
+    <div class="tile tile--pdf2"><b>PDF</b></div>
+    <div class="tile tile--pdf3"><b>PDF</b></div>
+    <span class="bubble bubble--1"></span><span class="bubble bubble--2"></span><span class="bubble bubble--3"></span>
+  </div>
+</section>
+
+<!-- ============ DẢI ĐỊNH DẠNG ============ -->
+<section class="formats">
+  <div class="wrap formats__inner">
+    <span class="formats__lb">Đọc vào</span>
+    <span class="fmt fmt--csv">CSV</span><span class="fmt fmt--xlsx">XLSX</span><span class="fmt fmt--xls">XLS</span><span class="fmt fmt--json">JSON</span>
+    <span class="formats__arrow">{{ icon('arrow') }}</span>
+    <span class="formats__lb">Xuất ra</span>
+    <span class="fmt fmt--pdf">PDF</span><span class="fmt fmt--zip">ZIP</span><span class="fmt fmt--log">LOG</span>
+  </div>
+</section>
+
+<!-- ============ THỐNG KÊ ============ -->
+<section class="wrap stats3">
+  <div class="stat3">
+    <span class="stat3__ic">{{ icon('file') }}</span>
+    <span class="stat3__num">{{ stats.success }}</span>
+    <h3>Tổng PDF đã tạo</h3>
+    <p>Từ {{ stats.runs }} lần tạo, với {{ stats.rows }} dòng dữ liệu đã đọc kể từ khi mở chương trình.</p>
+  </div>
+  <div class="stat3">
+    <span class="stat3__ic stat3__ic--ok">{{ icon('check') }}</span>
+    <span class="stat3__num stat3__num--ok">{{ ((stats.success * 100 / stats.rows)|round|int) if stats.rows else 0 }}%</span>
+    <h3>Thành công</h3>
+    <p>Dòng hợp lệ được tính toán và xuất ra PDF, tự đặt tên theo mã đối tượng.</p>
+  </div>
+  <div class="stat3">
+    <span class="stat3__ic stat3__ic--err">{{ icon('alert') }}</span>
+    <span class="stat3__num stat3__num--err">{{ stats.failed }}</span>
+    <h3>Xảy ra lỗi</h3>
+    <p>Dòng thiếu dữ liệu hoặc sai kiểu số được bỏ qua và ghi lý do vào file log.</p>
+  </div>
+</section>
+
+<!-- ============ LẦN TẠO GẦN NHẤT + CÁCH HOẠT ĐỘNG ============ -->
+<section class="wrap duo">
+  <div class="latest">
+    <h2 class="sec-h">Lần tạo gần nhất</h2>
+    {% if stats.recent %}
+      {% for L in stats.recent %}
+      <div class="latest__row t-{{ L.doc_type }}">
+        <span class="latest__ic">{{ doc_icon(L.doc_type) }}</span>
+        <div class="latest__main">
+          <span class="latest__date">{{ L.created_at }}</span>
+          <b>{{ L.success }} {{ L.cfg_label|lower }}</b>
+          <span class="muted">từ file {{ L.source_file }}{% if L.failed %} · {{ L.failed }} dòng lỗi{% endif %}</span>
+        </div>
+        <a class="link-more" href="{{ url_for('result', run_id=L.run_id) }}">Chi tiết {{ icon('arrow') }}</a>
+      </div>
+      {% endfor %}
+      <a class="all-link" href="{{ url_for('history') }}">Xem toàn bộ lịch sử →</a>
+    {% else %}
+      <div class="latest__empty">
+        <span class="latest__ghost"><i></i><i></i><i></i></span>
+        <div><b>Chưa có lần tạo nào</b><p class="muted">Chọn loại tài liệu bên dưới, hoặc bấm “dùng thử ngay với dữ liệu mẫu” để xem kết quả trong vài giây.</p></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="how">
+    <span class="kicker">Cách hoạt động</span>
+    <h3>Từ một file dữ liệu đến hàng loạt PDF</h3>
+    <ol>
+      <li><span class="how__ic">{{ icon('upload') }}</span><div><b>Đọc dữ liệu</b><small>CSV, Excel hoặc JSON</small></div></li>
+      <li><span class="how__ic">{{ icon('check') }}</span><div><b>Kiểm tra</b><small>Thiếu cột, ô trống, sai kiểu số</small></div></li>
+      <li><span class="how__ic">{{ icon('table') }}</span><div><b>Tính toán</b><small>Tổng tiền, lương, điểm TB…</small></div></li>
+      <li><span class="how__ic">{{ icon('file') }}</span><div><b>Xuất PDF &amp; ghi log</b><small>Mỗi dòng một file, gom vào .zip</small></div></li>
+    </ol>
+  </aside>
+</section>
+
+<!-- ============ FORM ============ -->
+<form action="{{ url_for('generate') }}" method="post" enctype="multipart/form-data" id="genForm"
+      data-preview-url="{{ url_for('preview') }}">
+  <div class="band">
+  <span class="band__dots band__dots--l" aria-hidden="true"></span><span class="band__dots band__dots--r" aria-hidden="true"></span>
+  <section class="wrap" id="tao">
+    <div class="center-head">
+      <span class="kicker">Bước 1</span>
+      <h2 class="sec-h">Chọn loại tài liệu</h2>
+      <p class="muted">Mỗi loại cần một bộ cột riêng. Chưa có file? Tải file mẫu ngay trên thẻ.</p>
+    </div>
+
+    <div class="types">
+      {% for cfg in doc_types %}
+      <label class="type">
+        <input type="radio" name="doc_type" value="{{ cfg.key }}" data-label="{{ cfg.label }}"
+               data-try="{{ url_for('try_sample', doc_type=cfg.key) }}"
+               {% if cfg.key == selected or (selected not in doc_types|map(attribute='key')|list and loop.first) %}checked{% endif %}>
+        <span class="type__tick">{{ icon('check') }}</span>
+        <h3>{{ cfg.label }}</h3>
+        <p><span>Yêu cầu:</span> {% for c in cfg.required_cols %}{{ cfg.field_labels.get(c, c) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        <span class="type__foot">
+          <span class="type__file">{{ cfg.folder }}/{{ cfg.sample_rows[0][cfg.id_col] }}.pdf</span>
+          <span class="type__dl">
+            <a href="{{ url_for('download_sample', doc_type=cfg.key) }}" title="Tải file mẫu CSV">{{ icon('download') }}CSV</a>
+            <a href="{{ url_for('download_sample', doc_type=cfg.key, fmt='xlsx') }}" title="Tải file mẫu Excel">{{ icon('download') }}Excel</a>
+          </span>
+        </span>
+      </label>
+      {% if loop.index == 6 %}
+      <div class="tipcard tipcard--blue">
+        <span class="tipcard__ic">{{ icon('sparkle') }}</span>
+        <h3>Mẹo nhỏ</h3>
+        <p>Tải file mẫu CSV hoặc Excel ngay trên thẻ, sửa dữ liệu của bạn vào đó và giữ nguyên dòng tiêu đề để không bị lỗi thiếu cột.</p>
+      </div>
+      {% endif %}
+      {% endfor %}
+      <div class="tipcard tipcard--navy">
+        <span class="tipcard__ic">{{ icon('folder') }}</span>
+        <h3>Tự đặt tên, tự tạo thư mục</h3>
+        <p>Mỗi file được đặt theo mã đối tượng và lưu vào thư mục riêng:</p>
+        <code>output/…/salary/NV001.pdf</code>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section class="wrap upload">
+    <div class="center-head">
+      <span class="kicker">Bước 2</span>
+      <h2 class="sec-h">Tải dữ liệu lên</h2>
+      <p class="muted">File dữ liệu .csv, .xlsx, .xls, .json · tối đa 20 MB</p>
+    </div>
+
+    <div class="yellow-wrap">
+    <span class="deco deco--l" aria-hidden="true"><i>CSV</i></span>
+    <span class="deco deco--r" aria-hidden="true"><i>PDF</i></span>
+    <div class="yellow">
+      <p class="yellow__lead">Chọn file chứa danh sách đối tượng cần tạo PDF<br><span>(mỗi dòng = một đối tượng)</span></p>
+
+      <label class="drop" id="drop">
+        <input type="file" id="data_file" name="data_file" accept=".csv,.xlsx,.xls,.json">
+        <span class="drop__btn">{{ icon('upload') }}Tải tệp lên</span>
+        <span class="drop__name" id="dropMain">hoặc kéo thả file vào khung này</span>
+        <span class="drop__sub" id="dropSub">Đang chọn: <b id="curType">Hóa đơn</b></span>
+      </label>
+
+      <div class="preview" id="preview" hidden>
+        <div class="preview__bar" id="previewBar"></div>
+        <div class="preview__table" id="previewTable"></div>
+      </div>
+
+      <div class="yellow__foot">
+        <p class="yellow__hint">Chưa có dữ liệu? Tải file mẫu trên thẻ ở trên, xem <a href="{{ url_for('guide') }}">phần hướng dẫn</a>,
+          hoặc <button type="submit" class="linkbtn" id="tryBtn" formnovalidate>dùng thử ngay với dữ liệu mẫu</button>.</p>
+        <div class="go">
+          <span class="go__hint" id="goHint">Chọn file để bắt đầu.</span>
+          <button type="submit" class="btn btn--green btn--lg" id="goBtn" disabled><span id="goText">Bắt đầu</span>{{ icon('arrow') }}</button>
+        </div>
+      </div>
+    </div>
+    </div>
+    <ul class="feats">
+      <li><span>{{ icon('check') }}</span><div><b>Kiểm tra dữ liệu tự động</b><small>Dòng lỗi được bỏ qua, không làm hỏng cả lượt</small></div></li>
+      <li><span>{{ icon('download') }}</span><div><b>Tải từng file hoặc cả .zip</b><small>Xem trước PDF ngay trên trình duyệt</small></div></li>
+      <li><span>{{ icon('log') }}</span><div><b>Ghi log đầy đủ</b><small>Biết rõ file nào thành công, file nào thất bại</small></div></li>
+    </ul>
+  </section>
+</form>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay__card">
+    <div class="loader"><span></span><span></span><span></span></div>
+    <b>Đang tạo tài liệu…</b>
+    <p>Đọc dữ liệu, tính toán và xuất từng file PDF.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

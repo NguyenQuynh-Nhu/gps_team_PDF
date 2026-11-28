@@ -1,0 +1,48 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}GPS Team · Tự động tạo báo cáo PDF{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Cpath d='M11 8h7l4 4v12H11z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a href="{{ url_for('index') }}" class="logo">GPS TEAM</a>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-label="Mở menu">
+    <label for="navToggle" class="nav-burger" aria-hidden="true"><span></span></label>
+    <nav class="nav">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('index') }}" class="{{ 'is-active' if ep in ('index', 'result') }}">Tạo mới</a>
+      <a href="{{ url_for('history') }}" class="{{ 'is-active' if ep == 'history' }}">Lịch sử{% if nav_runs %}<em>{{ nav_runs }}</em>{% endif %}</a>
+      <a href="{{ url_for('stats') }}" class="{{ 'is-active' if ep == 'stats' }}">Thống kê</a>
+      <a href="{{ url_for('guide') }}" class="{{ 'is-active' if ep == 'guide' }}">Hướng dẫn</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="wrap">
+      {% for category, message in messages %}
+        <div class="alert alert--{{ 'error' if category == 'error' else 'ok' }}">
+          <span class="alert__icon">{{ icon('alert') if category == 'error' else icon('check') }}</span>
+          <div><b>{{ 'Chưa tạo được tài liệu' if category == 'error' else 'Thông báo' }}</b><p>{{ message }}</p></div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
